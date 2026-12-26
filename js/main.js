@@ -15,7 +15,7 @@ const crowd = new CrowdManager(scene);
 buildRunner(scene);
 const movementState = createMovementState();
 const hud = new HUD(() => globeMap.toggle());
-const globeMap = new GlobeMap(...);
+const globeMap = new GlobeMap();
 
 // Wire up event listeners and requestAnimationFrame
 document.addEventListener('keydown', (event) => {
