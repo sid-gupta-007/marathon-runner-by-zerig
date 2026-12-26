@@ -4,7 +4,7 @@ import { DISTRICTS, getGroundHeight, buildCity } from './city.js';
 import { TrafficManager } from './traffic.js';
 import { CrowdManager } from './crowd.js';
 import { buildRunner, animateRunner } from './runner.js';
-import { DEFAULT_PHYSICS_CONFIG, createMovementState, parseInput, step } from './movement.js';
+const { DEFAULT_PHYSICS_CONFIG, createMovementState, parseInput, step } = require('./movement.js');
 import { HUD } from './hud.js';
 import { GlobeMap, convertWorldToGlobe } from './globe.js';
 
