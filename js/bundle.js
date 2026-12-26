@@ -1,6 +1,13 @@
 (() => {
   // js/city.js
   var THREE = globalThis.THREE;
+  var DISTRICTS = [
+    { name: "Downtown", lat: 40.7128, lng: -74.006, skyColor: 8900331, fogColor: 10526880, roadColor: 3355443 },
+    { name: "Midtown Park", lat: 40.7484, lng: -73.9857, skyColor: 8900331, fogColor: 10526880, roadColor: 3355443 },
+    { name: "Harborfront", lat: 40.7033, lng: -74.0123, skyColor: 8900331, fogColor: 10526880, roadColor: 3355443 },
+    { name: "Old Town", lat: 40.7142, lng: -74.006, skyColor: 8900331, fogColor: 10526880, roadColor: 3355443 },
+    { name: "Stadium District", lat: 40.75, lng: -73.99, skyColor: 8900331, fogColor: 10526880, roadColor: 3355443 }
+  ];
   function buildCity(scene, district) {}
 
   // js/traffic.js
@@ -10,8 +17,61 @@
     constructor(scene) {
       this.scene = scene;
       this.vehicles = [];
+      this.vehicleTypes = ["car", "taxi", "bus"];
+      this.spawnVehicles();
     }
-    update(dt) {}
+    spawnVehicles() {
+      const vehicleCount = 12;
+      for (let i = 0;i < vehicleCount; i++) {
+        const vehicleType = this.vehicleTypes[Math.floor(Math.random() * this.vehicleTypes.length)];
+        const vehicle = this.createVehicle(vehicleType);
+        this.scene.add(vehicle);
+        this.vehicles.push(vehicle);
+      }
+    }
+    createVehicle(type) {
+      const vehicle = new THREE2.Object3D;
+      const bodyGeometry = new THREE2.BoxGeometry(2, 1, 4);
+      const bodyMaterial = new THREE2.MeshBasicMaterial({ color: 65280 });
+      const body = new THREE2.Mesh(bodyGeometry, bodyMaterial);
+      vehicle.add(body);
+      const cabinGeometry = new THREE2.BoxGeometry(1, 1, 2);
+      const cabinMaterial = new THREE2.MeshBasicMaterial({ color: 16711680 });
+      const cabin = new THREE2.Mesh(cabinGeometry, cabinMaterial);
+      cabin.position.set(0, 1, 0);
+      vehicle.add(cabin);
+      const wheelGeometry = new THREE2.CylinderGeometry(0.5, 0.5, 1);
+      const wheelMaterial = new THREE2.MeshBasicMaterial({ color: 0 });
+      const frontLeftWheel = new THREE2.Mesh(wheelGeometry, wheelMaterial);
+      frontLeftWheel.position.set(-1, -0.5, 2);
+      vehicle.add(frontLeftWheel);
+      const frontRightWheel = new THREE2.Mesh(wheelGeometry, wheelMaterial);
+      frontRightWheel.position.set(1, -0.5, 2);
+      vehicle.add(frontRightWheel);
+      const rearLeftWheel = new THREE2.Mesh(wheelGeometry, wheelMaterial);
+      rearLeftWheel.position.set(-1, -0.5, -2);
+      vehicle.add(rearLeftWheel);
+      const rearRightWheel = new THREE2.Mesh(wheelGeometry, wheelMaterial);
+      rearRightWheel.position.set(1, -0.5, -2);
+      vehicle.add(rearRightWheel);
+      const headlightGeometry = new THREE2.SphereGeometry(0.2, 16, 16);
+      const headlightMaterial = new THREE2.MeshBasicMaterial({ color: 16777215 });
+      const frontHeadlight = new THREE2.Mesh(headlightGeometry, headlightMaterial);
+      frontHeadlight.position.set(1.5, 0.5, 2);
+      vehicle.add(frontHeadlight);
+      const rearHeadlight = new THREE2.Mesh(headlightGeometry, headlightMaterial);
+      rearHeadlight.position.set(-1.5, 0.5, -2);
+      vehicle.add(rearHeadlight);
+      return vehicle;
+    }
+    update(dt) {
+      this.vehicles.forEach((vehicle) => {
+        vehicle.position.x += dt * 0.1;
+        if (vehicle.position.x > 50) {
+          vehicle.position.x = -50;
+        }
+      });
+    }
   }
 
   // js/crowd.js
@@ -20,55 +80,234 @@
   class CrowdManager {
     constructor(scene) {
       this.scene = scene;
-      this.npcs = [];
+      this.npcRunners = [];
       this.pedestrians = [];
+      this.initCrowd();
     }
-    update(dt) {}
+    initCrowd() {
+      for (let i = 0;i < 25; i++) {
+        const runner = this.createNPCRunner();
+        this.scene.add(runner);
+        this.npcRunners.push(runner);
+      }
+      for (let i = 0;i < 10; i++) {
+        const pedestrian = this.createPedestrian();
+        this.scene.add(pedestrian);
+        this.pedestrians.push(pedestrian);
+      }
+    }
+    createNPCRunner() {
+      const geometry = new THREE3.BoxGeometry(1, 2, 0.5);
+      const material = new THREE3.MeshBasicMaterial({ color: 65280 });
+      const runner = new THREE3.Mesh(geometry, material);
+      runner.position.set(Math.random() * 100 - 50, 0, Math.random() * 100 - 50);
+      return runner;
+    }
+    createPedestrian() {
+      const geometry = new THREE3.BoxGeometry(0.5, 1, 0.5);
+      const material = new THREE3.MeshBasicMaterial({ color: 16711680 });
+      const pedestrian = new THREE3.Mesh(geometry, material);
+      pedestrian.position.set(Math.random() * 100 - 50, 0, Math.random() * 100 - 50);
+      return pedestrian;
+    }
+    update(dt) {
+      this.npcRunners.forEach((runner) => {
+        runner.position.x += dt * 0.1;
+        if (runner.position.x > 50) {
+          runner.position.x = -50;
+        }
+      });
+      this.pedestrians.forEach((pedestrian) => {
+        pedestrian.position.z += dt * 0.05;
+        if (pedestrian.position.z > 50) {
+          pedestrian.position.z = -50;
+        }
+      });
+    }
   }
 
   // js/runner.js
   var THREE4 = globalThis.THREE;
-  function buildRunner() {}
+  function buildRunner() {
+    const group = new THREE4.Group;
+    const headGeometry = new THREE4.SphereGeometry(0.5, 32, 32);
+    const headMaterial = new THREE4.MeshBasicMaterial({ color: 8947848 });
+    const head = new THREE4.Mesh(headGeometry, headMaterial);
+    head.position.set(0, 1.5, 0);
+    group.add(head);
+    const capGeometry = new THREE4.CylinderGeometry(0.6, 0.6, 0.1, 32);
+    const capMaterial = new THREE4.MeshBasicMaterial({ color: 16777215 });
+    const cap = new THREE4.Mesh(capGeometry, capMaterial);
+    cap.position.set(0, 1.7, 0);
+    group.add(cap);
+    const jerseyGeometry = new THREE4.BoxGeometry(1, 1, 0.1);
+    const jerseyMaterial = new THREE4.MeshBasicMaterial({ color: 16711680 });
+    const jersey = new THREE4.Mesh(jerseyGeometry, jerseyMaterial);
+    jersey.position.set(0, 1, 0);
+    group.add(jersey);
+    const bibGeometry = new THREE4.PlaneGeometry(0.5, 0.3);
+    const bibMaterial = new THREE4.MeshBasicMaterial({ color: 16776960 });
+    const bib = new THREE4.Mesh(bibGeometry, bibMaterial);
+    bib.position.set(0.5, 1.1, 0);
+    group.add(bib);
+    const shortsGeometry = new THREE4.BoxGeometry(0.8, 0.1, 0.4);
+    const shortsMaterial = new THREE4.MeshBasicMaterial({ color: 255 });
+    const shorts = new THREE4.Mesh(shortsGeometry, shortsMaterial);
+    shorts.position.set(0, 0.5, 0);
+    group.add(shorts);
+    const leftArmGeometry = new THREE4.BoxGeometry(0.1, 1, 0.1);
+    const leftArmMaterial = new THREE4.MeshBasicMaterial({ color: 8947848 });
+    const leftArm = new THREE4.Mesh(leftArmGeometry, leftArmMaterial);
+    leftArm.position.set(-0.5, 1, 0);
+    group.add(leftArm);
+    const rightArmGeometry = new THREE4.BoxGeometry(0.1, 1, 0.1);
+    const rightArmMaterial = new THREE4.MeshBasicMaterial({ color: 8947848 });
+    const rightArm = new THREE4.Mesh(rightArmGeometry, rightArmMaterial);
+    rightArm.position.set(0.5, 1, 0);
+    group.add(rightArm);
+    const leftLegGeometry = new THREE4.BoxGeometry(0.1, 1, 0.1);
+    const leftLegMaterial = new THREE4.MeshBasicMaterial({ color: 8947848 });
+    const leftLeg = new THREE4.Mesh(leftLegGeometry, leftLegMaterial);
+    leftLeg.position.set(-0.2, 0.5, 0);
+    group.add(leftLeg);
+    const rightLegGeometry = new THREE4.BoxGeometry(0.1, 1, 0.1);
+    const rightLegMaterial = new THREE4.MeshBasicMaterial({ color: 8947848 });
+    const rightLeg = new THREE4.Mesh(rightLegGeometry, rightLegMaterial);
+    rightLeg.position.set(0.2, 0.5, 0);
+    group.add(rightLeg);
+    group.userData = {
+      head,
+      cap,
+      jersey,
+      bib,
+      shorts,
+      leftArm,
+      rightArm,
+      leftLeg,
+      rightLeg
+    };
+    return group;
+  }
 
   // js/movement.js
-  var THREE5 = globalThis.THREE;
-  function createMovementState() {}
+  function createMovementState() {
+    return {
+      x: 0,
+      y: 0,
+      z: 0,
+      vx: 0,
+      vy: 0,
+      vz: 0,
+      heading: 0,
+      roll: 0,
+      speed: 0,
+      distance: 0,
+      grounded: true
+    };
+  }
 
   // js/hud.js
-  var THREE6 = globalThis.THREE;
-
   class HUD {
     constructor(onGlobeClick) {
-      this.onGlobeClick = onGlobeClick;
+      this.hudElement = document.createElement("div");
+      this.hudElement.id = "game-hud";
+      this.hudElement.style.position = "absolute";
+      this.hudElement.style.top = "10px";
+      this.hudElement.style.left = "10px";
+      this.hudElement.style.backgroundColor = "rgba(0, 0, 0, 0.5)";
+      this.hudElement.style.color = "#fff";
+      this.hudElement.style.padding = "10px";
+      this.hudElement.style.borderRadius = "5px";
+      this.hudElement.style.zIndex = "1000";
+      this.hudElement.innerHTML = `
+      <div>X: <span id='x-coord'>0</span></div>
+      <div>Y: <span id='y-coord'>0</span></div>
+      <div>Z: <span id='z-coord'>0</span></div>
+      <div>Speed: <span id='speed'>0</span> km/h</div>
+      <div>Distance: <span id='distance'>0</span> m</div>
+      <div>District: <span id='district'>Unknown</span></div>
+      <div>Controls Legend:</div>
+      <button onclick='onGlobeClick()'>\uD83C\uDF10 Globe Map (G)</button>
+    `;
+      document.body.appendChild(this.hudElement);
     }
-    updateHUD({ x, y, z, speed, distance, district }) {}
+    updateHUD({ x, y, z, speed, distance, district }) {
+      document.getElementById("x-coord").textContent = x.toFixed(2);
+      document.getElementById("y-coord").textContent = y.toFixed(2);
+      document.getElementById("z-coord").textContent = z.toFixed(2);
+      document.getElementById("speed").textContent = speed.toFixed(2);
+      document.getElementById("distance").textContent = distance.toFixed(2);
+      document.getElementById("district").textContent = district;
+    }
   }
 
   // js/globe.js
-  var THREE7 = globalThis.THREE;
   class GlobeMap {
-    constructor(onSelectDistrict) {}
+    constructor(onSelectDistrict) {
+      this.onSelectDistrict = onSelectDistrict;
+      this.globeModal = document.getElementById("globe-modal");
+      this.mapContainer = document.getElementById("leaflet-map-container");
+    }
+    toggle(show) {
+      if (show) {
+        this.globeModal.style.display = "block";
+        this.map = L.map("leaflet-map-container").setView([0, 0], 2);
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        }).addTo(this.map);
+        this.runnerMarker = L.marker([0, 0]).addTo(this.map);
+        DISTRICTS.forEach((district) => {
+          const marker = L.marker([district.lat, district.lng]).addTo(this.map);
+          marker.on("click", () => {
+            this.onSelectDistrict(district);
+          });
+        });
+      } else {
+        this.globeModal.style.display = "none";
+      }
+    }
+    updateMarker(lat, lng) {
+      this.runnerMarker.setLatLng([lat, lng]);
+    }
   }
 
   // js/main.js
-  var scene = new Scene;
-  buildCity(scene, DISTRICTS[0]);
-  var traffic = new TrafficManager(scene);
-  var crowd = new CrowdManager(scene);
+  var THREE5 = globalThis.THREE;
+  var renderer = new THREE5.WebGLRenderer({ canvas: document.getElementById("three-canvas") });
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  var scene = new THREE5.Scene;
+  var camera = new THREE5.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+  camera.position.z = 5;
+  var hemisphereLight = new THREE5.HemisphereLight(4473924, 1118481, 0.6);
+  scene.add(hemisphereLight);
+  var directionalLight = new THREE5.DirectionalLight(16777215, 0.5);
+  directionalLight.position.set(1, 1, 1).normalize();
+  scene.add(directionalLight);
+  buildCity(scene);
+  new TrafficManager(scene);
+  new CrowdManager(scene);
   buildRunner(scene);
-  var movementState = createMovementState();
-  var hud = new HUD(() => globeMap.toggle());
-  var globeMap = new GlobeMap;
-  document.addEventListener("keydown", (event) => {});
-  document.addEventListener("mousemove", (event) => {});
-  function update() {
-    const dt = calculateDeltaTime();
-    traffic.update(dt);
-    crowd.update(dt);
-    hud.updateHUD();
-    globeMap.updateMarker();
-    renderer.render(scene);
+  createMovementState(scene);
+  new HUD(() => globeMap.toggle());
+  new GlobeMap(scene);
+  var controls = new THREE5.OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.25;
+  controls.enableZoom = true;
+  controls.autoRotate = false;
+  controls.autoRotateSpeed = 0.25;
+  controls.minDistance = 1;
+  controls.maxDistance = 100;
+  controls.maxPolarAngle = Math.PI / 2 - 0.05;
+  function animate() {
+    requestAnimationFrame(animate);
+    controls.update();
+    renderer.render(scene, camera);
   }
-  requestAnimationFrame(update);
-  window.addEventListener("resize", () => {});
+  animate();
+  window.addEventListener("resize", () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
 })();
