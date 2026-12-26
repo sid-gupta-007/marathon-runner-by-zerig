@@ -290,7 +290,9 @@
       }
     }
     updateMarker(lat, lng) {
-      this.runnerMarker.setLatLng([lat, lng]);
+      if (this.runnerMarker) {
+        this.runnerMarker.setLatLng([lat, lng]);
+      }
     }
   }
 
