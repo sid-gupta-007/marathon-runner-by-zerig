@@ -1,6 +1,8 @@
 // Import districts data
 import { DISTRICTS } from './city.js';
 
+export { DISTRICTS };
+
 // Function to convert world coordinates to globe coordinates
 export function convertWorldToGlobe(x, y, z) {
   // Implement conversion logic here

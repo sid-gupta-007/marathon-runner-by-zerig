@@ -209,6 +209,7 @@
   // js/hud.js
   class HUD {
     constructor(onGlobeClick) {
+      this.onGlobeClick = onGlobeClick;
       this.hudElement = document.createElement("div");
       this.hudElement.id = "game-hud";
       this.hudElement.style.position = "absolute";
@@ -227,7 +228,7 @@
       <div>Distance: <span id='distance'>0</span> m</div>
       <div>District: <span id='district'>Unknown</span></div>
       <div>Controls Legend:</div>
-      <button onclick='onGlobeClick()'>\uD83C\uDF10 Globe Map (G)</button>
+      <button onclick='if (this.onGlobeClick) this.onGlobeClick();'>\uD83C\uDF10 Globe Map (G)</button>
     `;
       document.body.appendChild(this.hudElement);
     }
