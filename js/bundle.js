@@ -1,31 +1,35 @@
 (() => {
-  var __defProp = Object.defineProperty;
-  var __getOwnPropNames = Object.getOwnPropertyNames;
-  var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
-  var __hasOwnProp = Object.prototype.hasOwnProperty;
-  function __accessProp(key) {
-    return this[key];
-  }
-  var __toCommonJS = (from) => {
-    var entry = (__moduleCache ??= new WeakMap).get(from), desc;
-    if (entry)
-      return entry;
-    entry = __defProp({}, "__esModule", { value: true });
-    if (from && typeof from === "object" || typeof from === "function") {
-      for (var key of __getOwnPropNames(from))
-        if (!__hasOwnProp.call(entry, key))
-          __defProp(entry, key, {
-            get: __accessProp.bind(from, key),
-            enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable
-          });
-    }
-    __moduleCache.set(from, entry);
-    return entry;
+  var __esm = (fn, res, err) => () => {
+    if (fn)
+      try {
+        res = fn(fn = 0);
+      } catch (e) {
+        err = [e];
+      }
+    if (err)
+      throw err[0];
+    return res;
   };
-  var __moduleCache;
 
   // js/movement.js
-  var exports_movement = {};
+  function createMovementState() {
+    return { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, heading: 0, roll: 0, speed: 0, distance: 0, grounded: true };
+  }
+  function parseInput(keys = {}) {
+    const forward = Array.isArray(keys) ? keys.includes("KeyW") || keys.includes("w") : !!keys.w || !!keys.W || !!keys.KeyW || !!keys.ArrowUp;
+    const backward = Array.isArray(keys) ? keys.includes("KeyS") || keys.includes("s") : !!keys.s || !!keys.S || !!keys.KeyS || !!keys.ArrowDown;
+    const left = Array.isArray(keys) ? keys.includes("KeyA") || keys.includes("a") : !!keys.a || !!keys.A || !!keys.KeyA || !!keys.ArrowLeft;
+    const right = Array.isArray(keys) ? keys.includes("KeyD") || keys.includes("d") : !!keys.d || !!keys.D || !!keys.KeyD || !!keys.ArrowRight;
+    const jump = Array.isArray(keys) ? keys.includes("Space") || keys.includes(" ") : !!keys.space || !!keys.Space;
+    const ascend = Array.isArray(keys) ? keys.includes("KeyE") || keys.includes("e") : !!keys.e || !!keys.E || !!keys.KeyE;
+    const descend = Array.isArray(keys) ? keys.includes("KeyQ") || keys.includes("q") : !!keys.q || !!keys.Q || !!keys.KeyQ;
+    return { forward, backward, left, right, jump, ascend, descend };
+  }
+  function step(state, input, groundFn = null, dt = 0.016, config = DEFAULT_PHYSICS_CONFIG) {}
+  var DEFAULT_PHYSICS_CONFIG;
+  var init_movement = __esm(() => {
+    DEFAULT_PHYSICS_CONFIG = { maxSpeed: 18, acceleration: 12, braking: 16, friction: 6, turnSpeed: 2.8, gravity: 9.81, jumpForce: 6.5, elevationSpeed: 6 };
+  });
 
   // js/city.js
   var THREE = globalThis.THREE;
@@ -292,7 +296,7 @@
 
   // js/main.js
   var THREE5 = globalThis.THREE;
-  var { DEFAULT_PHYSICS_CONFIG, createMovementState, parseInput, step } = __toCommonJS(exports_movement);
+  var { DEFAULT_PHYSICS_CONFIG: DEFAULT_PHYSICS_CONFIG2 } = (init_movement(), {});
   var renderer = new THREE5.WebGLRenderer({ canvas: document.getElementById("three-canvas"), antialias: true });
   renderer.setSize(window.innerWidth, window.innerHeight);
   var scene = new THREE5.Scene;
