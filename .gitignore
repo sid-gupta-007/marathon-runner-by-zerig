@@ -1,0 +1,4 @@
+node_modules/
+zerig.db*
+.zerig/
+workspaces/
