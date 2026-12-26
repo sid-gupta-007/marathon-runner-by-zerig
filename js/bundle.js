@@ -2,14 +2,111 @@
   // js/city.js
   var THREE = globalThis.THREE;
   var DISTRICTS = [
-    { name: "Downtown", lat: 40.7128, lng: -74.006, skyColor: 8900331, fogColor: 10526880, roadColor: 3355443 },
-    { name: "Midtown Park", lat: 40.7484, lng: -73.9857, skyColor: 8900331, fogColor: 10526880, roadColor: 3355443 },
-    { name: "Harborfront", lat: 40.7033, lng: -74.0123, skyColor: 8900331, fogColor: 10526880, roadColor: 3355443 },
-    { name: "Old Town", lat: 40.7142, lng: -74.006, skyColor: 8900331, fogColor: 10526880, roadColor: 3355443 },
-    { name: "Stadium District", lat: 40.75, lng: -73.99, skyColor: 8900331, fogColor: 10526880, roadColor: 3355443 }
+    { name: "Downtown", lat: 40.7128, lng: -74.006, skyColor: 8900331, fogColor: 9684477, roadColor: 2565930 },
+    { name: "Midtown Park", lat: 40.7484, lng: -73.9857, skyColor: 12248829, fogColor: 11006928, roadColor: 3359061 },
+    { name: "Harborfront", lat: 40.7033, lng: -74.0123, skyColor: 8246268, fogColor: 13358561, roadColor: 1976635 },
+    { name: "Old Town", lat: 40.7142, lng: -74.006, skyColor: 16639626, fogColor: 16701354, roadColor: 4472892 },
+    { name: "Stadium District", lat: 40.75, lng: -73.99, skyColor: 12891645, fogColor: 14538494, roadColor: 2042167 }
   ];
-  function getGroundHeight(x, z) {}
-  function buildCity(scene, district) {}
+  var BLOCK_SPACING = 36;
+  var ROAD_HALF_WIDTH = 5;
+  function getRoadInfo(x, z) {
+    const modX = Math.abs((x % BLOCK_SPACING + BLOCK_SPACING) % BLOCK_SPACING);
+    const modZ = Math.abs((z % BLOCK_SPACING + BLOCK_SPACING) % BLOCK_SPACING);
+    const distX = Math.min(modX, BLOCK_SPACING - modX);
+    const distZ = Math.min(modZ, BLOCK_SPACING - modZ);
+    const distToRoad = Math.min(distX, distZ);
+    return { onRoad: distToRoad <= ROAD_HALF_WIDTH, distToRoad };
+  }
+  function getGroundHeight(x, z) {
+    const { onRoad } = getRoadInfo(x, z);
+    if (onRoad)
+      return 0;
+    return 0.05;
+  }
+  function buildCity(scene, district = DISTRICTS[0]) {
+    const group = new THREE.Group;
+    group.name = "CityGroup";
+    const skyColor = district?.skyColor || 8900331;
+    const fogColor = district?.fogColor || 9684477;
+    const roadColor = district?.roadColor || 2565930;
+    scene.background = new THREE.Color(skyColor);
+    scene.fog = new THREE.FogExp2(fogColor, 0.0045);
+    const groundGeo = new THREE.PlaneGeometry(420, 420);
+    groundGeo.rotateX(-Math.PI / 2);
+    const groundMat = new THREE.MeshStandardMaterial({ color: 4937059, roughness: 0.9 });
+    const ground = new THREE.Mesh(groundGeo, groundMat);
+    ground.position.y = -0.02;
+    group.add(ground);
+    const roadMat = new THREE.MeshStandardMaterial({ color: roadColor, roughness: 0.8 });
+    const stripeMat = new THREE.MeshBasicMaterial({ color: 16436245 });
+    for (let offset = -144;offset <= 144; offset += BLOCK_SPACING) {
+      const roadZ = new THREE.Mesh(new THREE.PlaneGeometry(400, ROAD_HALF_WIDTH * 2), roadMat);
+      roadZ.rotation.x = -Math.PI / 2;
+      roadZ.position.set(0, 0.01, offset);
+      group.add(roadZ);
+      const roadX = new THREE.Mesh(new THREE.PlaneGeometry(ROAD_HALF_WIDTH * 2, 400), roadMat);
+      roadX.rotation.x = -Math.PI / 2;
+      roadX.position.set(offset, 0.015, 0);
+      group.add(roadX);
+      for (let s = -180;s <= 180; s += 10) {
+        const dashZ = new THREE.Mesh(new THREE.PlaneGeometry(4, 0.35), stripeMat);
+        dashZ.rotation.x = -Math.PI / 2;
+        dashZ.position.set(s, 0.025, offset);
+        group.add(dashZ);
+        const dashX = new THREE.Mesh(new THREE.PlaneGeometry(0.35, 4), stripeMat);
+        dashX.rotation.x = -Math.PI / 2;
+        dashX.position.set(offset, 0.025, s);
+        group.add(dashX);
+      }
+    }
+    const palette = [9741240, 13358561, 14870768, 16557477, 16628340, 9684477, 10859772];
+    const windowMat = new THREE.MeshBasicMaterial({ color: 16707722 });
+    const trunkMat = new THREE.MeshStandardMaterial({ color: 7877903 });
+    const leafMat = new THREE.MeshStandardMaterial({ color: 1483594 });
+    const poleMat = new THREE.MeshStandardMaterial({ color: 1976635 });
+    const lampMat = new THREE.MeshBasicMaterial({ color: 16710083 });
+    for (let bx = -108;bx <= 108; bx += BLOCK_SPACING) {
+      for (let bz = -108;bz <= 108; bz += BLOCK_SPACING) {
+        const cx = bx + BLOCK_SPACING / 2;
+        const cz = bz + BLOCK_SPACING / 2;
+        if ((Math.abs(bx + bz) / BLOCK_SPACING | 0) % 4 === 0) {
+          const park = new THREE.Mesh(new THREE.PlaneGeometry(22, 22), new THREE.MeshStandardMaterial({ color: 2278750, roughness: 0.9 }));
+          park.rotation.x = -Math.PI / 2;
+          park.position.set(cx, 0.03, cz);
+          group.add(park);
+          for (let t = 0;t < 4; t++) {
+            const tx = cx + (t % 2 === 0 ? -6 : 6);
+            const tz = cz + (t < 2 ? -6 : 6);
+            const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.45, 3, 8), trunkMat);
+            trunk.position.set(tx, 1.5, tz);
+            const crown = new THREE.Mesh(new THREE.ConeGeometry(2.2, 4.5, 8), leafMat);
+            crown.position.set(tx, 4.8, tz);
+            group.add(trunk, crown);
+          }
+        } else {
+          const h = 8 + Math.abs(bx * 7 + bz * 13) % 24;
+          const w = 14 + Math.abs(bx + bz) % 6;
+          const d = 14 + Math.abs(bx * 3 + bz) % 6;
+          const color = palette[Math.abs((bx + bz) / BLOCK_SPACING) % palette.length];
+          const bldg = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshStandardMaterial({ color, roughness: 0.7 }));
+          bldg.position.set(cx, h / 2, cz);
+          group.add(bldg);
+          const winBand = new THREE.Mesh(new THREE.BoxGeometry(w + 0.15, h * 0.6, d + 0.15), windowMat);
+          winBand.position.set(cx, h * 0.55, cz);
+          winBand.scale.set(0.99, 0.12, 0.99);
+          group.add(winBand);
+        }
+        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.15, 5, 6), poleMat);
+        pole.position.set(bx + 6, 2.5, bz + 6);
+        const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.3, 8, 8), lampMat);
+        bulb.position.set(bx + 6, 5.1, bz + 6);
+        group.add(pole, bulb);
+      }
+    }
+    scene.add(group);
+    return group;
+  }
 
   // js/traffic.js
   var THREE2 = globalThis.THREE;
@@ -197,21 +294,89 @@
   }
 
   // js/movement.js
-  var DEFAULT_PHYSICS_CONFIG = { maxSpeed: 18, acceleration: 12, braking: 16, friction: 6, turnSpeed: 2.8, gravity: 9.81, jumpForce: 6.5, elevationSpeed: 6 };
+  var DEFAULT_PHYSICS_CONFIG = {
+    maxSpeed: 18,
+    acceleration: 12,
+    braking: 16,
+    friction: 6,
+    turnSpeed: 2.8,
+    gravity: 9.81,
+    jumpForce: 6.5,
+    elevationSpeed: 6
+  };
   function createMovementState() {
-    return { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, heading: 0, roll: 0, speed: 0, distance: 0, grounded: true };
+    return {
+      x: 0,
+      y: 0,
+      z: 0,
+      vx: 0,
+      vy: 0,
+      vz: 0,
+      heading: 0,
+      roll: 0,
+      speed: 0,
+      distance: 0,
+      grounded: true
+    };
   }
   function parseInput(keys = {}) {
-    const forward = Array.isArray(keys) ? keys.includes("KeyW") || keys.includes("w") : !!keys.w || !!keys.W || !!keys.KeyW || !!keys.ArrowUp;
-    const backward = Array.isArray(keys) ? keys.includes("KeyS") || keys.includes("s") : !!keys.s || !!keys.S || !!keys.KeyS || !!keys.ArrowDown;
-    const left = Array.isArray(keys) ? keys.includes("KeyA") || keys.includes("a") : !!keys.a || !!keys.A || !!keys.KeyA || !!keys.ArrowLeft;
-    const right = Array.isArray(keys) ? keys.includes("KeyD") || keys.includes("d") : !!keys.d || !!keys.D || !!keys.KeyD || !!keys.ArrowRight;
-    const jump = Array.isArray(keys) ? keys.includes("Space") || keys.includes(" ") : !!keys.space || !!keys.Space;
-    const ascend = Array.isArray(keys) ? keys.includes("KeyE") || keys.includes("e") : !!keys.e || !!keys.E || !!keys.KeyE;
-    const descend = Array.isArray(keys) ? keys.includes("KeyQ") || keys.includes("q") : !!keys.q || !!keys.Q || !!keys.KeyQ;
-    return { forward, backward, left, right, jump, ascend, descend };
+    const has = (arr, objKeys) => Array.isArray(keys) ? arr.some((k) => keys.includes(k)) : objKeys.some((k) => !!keys[k]);
+    return {
+      forward: has(["KeyW", "w", "W", "ArrowUp"], ["w", "W", "KeyW", "ArrowUp"]),
+      backward: has(["KeyS", "s", "S", "ArrowDown"], ["s", "S", "KeyS", "ArrowDown"]),
+      left: has(["KeyA", "a", "A", "ArrowLeft"], ["a", "A", "KeyA", "ArrowLeft"]),
+      right: has(["KeyD", "d", "D", "ArrowRight"], ["d", "D", "KeyD", "ArrowRight"]),
+      jump: has(["Space", " "], ["space", "Space", " "]),
+      ascend: has(["KeyE", "e", "E"], ["e", "E", "KeyE"]),
+      descend: has(["KeyQ", "q", "Q"], ["q", "Q", "KeyQ"])
+    };
   }
-  function step(state, input, groundFn = null, dt = 0.016, config = DEFAULT_PHYSICS_CONFIG) {}
+  function step(state, input = {}, groundFn = null, dt = 0.016, config = DEFAULT_PHYSICS_CONFIG) {
+    const cfg = { ...DEFAULT_PHYSICS_CONFIG, ...config || {} };
+    const st = { ...state };
+    const safeDt = Math.min(Math.max(dt || 0.016, 0.001), 0.1);
+    let turn = 0;
+    if (input.left)
+      turn += 1;
+    if (input.right)
+      turn -= 1;
+    st.heading += turn * cfg.turnSpeed * safeDt;
+    st.roll = -turn * 0.25;
+    if (input.forward) {
+      st.speed += cfg.acceleration * safeDt;
+    } else if (input.backward) {
+      st.speed -= cfg.braking * safeDt;
+    } else {
+      const drag = Math.sign(st.speed) * cfg.friction * safeDt;
+      st.speed = Math.abs(st.speed) <= Math.abs(drag) ? 0 : st.speed - drag;
+    }
+    st.speed = Math.max(-cfg.maxSpeed * 0.5, Math.min(cfg.maxSpeed, st.speed));
+    const dx = -Math.sin(st.heading) * st.speed * safeDt;
+    const dz = -Math.cos(st.heading) * st.speed * safeDt;
+    st.x += dx;
+    st.z += dz;
+    st.distance = (st.distance || 0) + Math.hypot(dx, dz);
+    const groundY = typeof groundFn === "function" ? groundFn(st.x, st.z) ?? 0 : 0;
+    if (input.ascend) {
+      st.vy = cfg.elevationSpeed;
+      st.grounded = false;
+    } else if (input.descend) {
+      st.vy = -cfg.elevationSpeed;
+      st.grounded = false;
+    } else if (input.jump && st.grounded) {
+      st.vy = cfg.jumpForce;
+      st.grounded = false;
+    } else if (!st.grounded) {
+      st.vy -= cfg.gravity * safeDt;
+    }
+    st.y += st.vy * safeDt;
+    if (st.y <= groundY) {
+      st.y = groundY;
+      st.vy = 0;
+      st.grounded = true;
+    }
+    return st;
+  }
 
   // js/hud.js
   class HUD {
@@ -234,10 +399,17 @@
       <div>Speed: <span id='speed'>0</span> km/h</div>
       <div>Distance: <span id='distance'>0</span> m</div>
       <div>District: <span id='district'>Unknown</span></div>
-      <div>Controls Legend:</div>
-      <button onclick='if (this.onGlobeClick) this.onGlobeClick();'>\uD83C\uDF10 Globe Map (G)</button>
+      <div>Controls Legend: WASD/Arrows Move · Space Jump · E/Q Glide · G Map</div>
+      <button id='btn-toggle-globe'>\uD83C\uDF10 Globe Map (G)</button>
     `;
       document.body.appendChild(this.hudElement);
+      const globeBtn = this.hudElement.querySelector("#btn-toggle-globe");
+      if (globeBtn) {
+        globeBtn.addEventListener("click", () => {
+          if (this.onGlobeClick)
+            this.onGlobeClick();
+        });
+      }
     }
     updateHUD({ x, y, z, speed, distance, district }) {
       document.getElementById("x-coord").textContent = x.toFixed(2);
@@ -267,7 +439,7 @@
       globeModal.style.position = "fixed";
       globeModal.style.inset = "0";
       globeModal.style.background = "rgba(0,0,0,0.85)";
-      globeModal.style.zIndex = "1000";
+      globeModal.style.zIndex = "1100";
       globeModal.style.display = "none";
       globeModal.style.flexDirection = "column";
       const headerBar = document.createElement("div");
@@ -292,10 +464,10 @@
       document.body.appendChild(globeModal);
     }
     toggle(show) {
-      this.isOpen = show;
+      this.isOpen = show !== undefined ? show : !this.isOpen;
       const globeModal = document.getElementById("globe-modal");
-      globeModal.style.display = show ? "flex" : "none";
-      if (show && !this.map) {
+      globeModal.style.display = this.isOpen ? "flex" : "none";
+      if (this.isOpen && !this.map) {
         this.map = L.map("leaflet-map-container").setView([0, 0], 2);
         L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
           attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
@@ -332,8 +504,8 @@
   scene.add(directionalLight);
   var activeDistrict = DISTRICTS[0];
   var cityGroup = buildCity(scene, activeDistrict);
-  var traffic = new TrafficManager;
-  var crowd = new CrowdManager;
+  var traffic = new TrafficManager(scene);
+  var crowd = new CrowdManager(scene);
   var runner = buildRunner();
   scene.add(runner);
   var state = createMovementState();
@@ -384,10 +556,27 @@
     state = step(state, input, getGroundHeight, dt, DEFAULT_PHYSICS_CONFIG);
     runner.position.set(state.x, state.y, state.z);
     runner.rotation.y = state.heading;
-    animateRunner(runner);
+    const steering = (input.left ? 1 : 0) - (input.right ? 1 : 0);
+    animateRunner(runner, dt, Math.abs(state.speed), steering);
     traffic.update(dt);
     crowd.update(dt);
+    const camDist = 8.5;
+    const totalYaw = state.heading + cameraYawOffset;
+    const camX = state.x + Math.sin(totalYaw) * camDist;
+    const camZ = state.z + Math.cos(totalYaw) * camDist;
+    const camY = state.y + 3.2 + Math.max(-1.5, Math.min(4, cameraPitchOffset * 3));
+    camera.position.lerp(new THREE5.Vector3(camX, camY, camZ), Math.min(dt * 8, 1));
     camera.lookAt(state.x, state.y + 1.2, state.z);
+    hud.updateHUD({
+      x: state.x,
+      y: state.y,
+      z: state.z,
+      speed: Math.abs(state.speed) * 3.6,
+      distance: state.distance || 0,
+      district: activeDistrict.name
+    });
+    const coords = convertWorldToGlobe(state.x, state.y, state.z);
+    globeMap.updateMarker(coords.lat, coords.lng);
     hud.updateHUD({
       x: state.x,
       y: state.y,

@@ -20,7 +20,7 @@ export class GlobeMap {
     globeModal.style.position = 'fixed';
     globeModal.style.inset = '0';
     globeModal.style.background = 'rgba(0,0,0,0.85)';
-    globeModal.style.zIndex = '1000';
+    globeModal.style.zIndex = '1100';
     globeModal.style.display = 'none';
     globeModal.style.flexDirection = 'column';
 
@@ -51,11 +51,11 @@ export class GlobeMap {
   }
 
   toggle(show) {
-    this.isOpen = show;
+    this.isOpen = show !== undefined ? show : !this.isOpen;
     const globeModal = document.getElementById('globe-modal');
-    globeModal.style.display = show ? 'flex' : 'none';
+    globeModal.style.display = this.isOpen ? 'flex' : 'none';
 
-    if (show && !this.map) {
+    if (this.isOpen && !this.map) {
       this.map = L.map('leaflet-map-container').setView([0, 0], 2);
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
