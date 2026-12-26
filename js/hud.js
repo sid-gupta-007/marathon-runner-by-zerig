@@ -21,11 +21,17 @@ export class HUD {
       <div>Speed: <span id='speed'>0</span> km/h</div>
       <div>Distance: <span id='distance'>0</span> m</div>
       <div>District: <span id='district'>Unknown</span></div>
-      <div>Controls Legend:</div>
-      <button onclick='if (this.onGlobeClick) this.onGlobeClick();'>🌐 Globe Map (G)</button>
+      <div>Controls Legend: WASD/Arrows Move · Space Jump · E/Q Glide · G Map</div>
+      <button id='btn-toggle-globe'>🌐 Globe Map (G)</button>
     `;
 
     document.body.appendChild(this.hudElement);
+    const globeBtn = this.hudElement.querySelector('#btn-toggle-globe');
+    if (globeBtn) {
+      globeBtn.addEventListener('click', () => {
+        if (this.onGlobeClick) this.onGlobeClick();
+      });
+    }
   }
 
   updateHUD({ x, y, z, speed, distance, district }) {
